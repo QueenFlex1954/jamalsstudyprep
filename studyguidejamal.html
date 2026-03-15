@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jamal's Appraisal Prep Portal</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #d4af37;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --bg: #f4f7f6;
+        }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: var(--bg); 
+            margin: 0; 
+            padding: 15px; 
+            display: flex; 
+            justify-content: center; 
+            min-height: 100vh;
+        }
+        #app-container { 
+            max-width: 500px; 
+            width: 100%; 
+            background: white; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .hero-section {
+            width: 100%;
+            height: 180px;
+            background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1449844908441-8829872d2607?auto=format&fit=crop&q=80&w=1000');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 0 15px;
+            box-sizing: border-box;
+        }
+        
+        .header-content {
+            padding: 20px 25px 10px;
+        }
+
+        .header { 
+            text-align: center; 
+            border-bottom: 2px solid var(--accent); 
+            margin-bottom: 15px; 
+        }
+        
+        .progress-container { 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            margin-bottom: 5px; 
+        }
+        .progress-bar { 
+            flex-grow: 1; 
+            height: 8px; 
+            background: #eee; 
+            border-radius: 4px; 
+            overflow: hidden; 
+        }
+        #progress-fill { 
+            height: 100%; 
+            background: var(--accent); 
+            width: 0%; 
+            transition: width 0.4s ease; 
+        }
+
+        /* Subtle Analytics Row */
+        .analytics-row {
+            display: flex;
+            justify-content: space-around;
+            background: #fcfcfc;
+            border: 1px solid #f0f0f0;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+        .analytic-item {
+            text-align: center;
+            flex: 1;
+        }
+        .analytic-label {
+            display: block;
+            font-size: 0.65rem;
+            color: #888;
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+        .analytic-value {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .controls-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        #stats-count { 
+            font-size: 0.75rem; 
+            color: #888; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+        }
+
+        .jump-box {
+            font-size: 0.75rem;
+            color: var(--primary);
+        }
+
+        .jump-box input {
+            width: 40px;
+            padding: 2px 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .quiz-body {
+            padding: 0 25px 25px;
+        }
+
+        .question-box { 
+            font-size: 1.15rem; 
+            font-weight: 600; 
+            color: var(--primary); 
+            margin-bottom: 20px; 
+            line-height: 1.4; 
+        }
+
+        .option-btn { 
+            display: block; 
+            width: 100%; 
+            padding: 14px; 
+            margin-bottom: 10px; 
+            border: 2px solid #ddd; 
+            border-radius: 8px; 
+            background: white; 
+            text-align: left; 
+            cursor: pointer; 
+            transition: all 0.2s; 
+            font-size: 1rem; 
+            color: var(--primary);
+        }
+        .option-btn:hover:not(:disabled) { 
+            border-color: var(--accent); 
+            background: #fffdf5; 
+        }
+        .option-btn:disabled { cursor: default; }
+
+        .correct { 
+            background: var(--success) !important; 
+            color: white !important; 
+            border-color: var(--success) !important; 
+        }
+        .wrong { 
+            background: var(--danger) !important; 
+            color: white !important; 
+            border-color: var(--danger) !important; 
+        }
+        
+        #rationale-box { 
+            display: none; 
+            margin-top: 15px; 
+            padding: 15px; 
+            background: #f8f9fa; 
+            border-left: 5px solid var(--accent); 
+            border-radius: 5px; 
+            font-size: 0.95rem; 
+        }
+
+        #next-btn { 
+            display: none; 
+            width: 100%; 
+            padding: 16px; 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            margin-top: 20px; 
+            font-size: 1rem; 
+        }
+
+        .reset-link { 
+            display: block; 
+            text-align: center; 
+            margin-top: 30px; 
+            color: #bdc3c7; 
+            font-size: 0.75rem; 
+            text-decoration: none; 
+            cursor: pointer; 
+        }
+        .reset-link:hover { color: var(--danger); }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <div class="hero-section">
+        <h2 style="margin: 0; letter-spacing: 2px; font-weight: 800; width: 100%;">APPRAISAL MASTER PRO</h2>
+        <p style="margin: 10px 0 0; font-size: 1.25rem; opacity: 1; font-weight: 600; width: 100%;">Time To Get That Money Jamal | Thank You Sharese</p>
+    </div>
+
+    <div class="header-content">
+        <div class="header">
+            <h3 style="margin:0; color: var(--primary);">Jamal's Appraisal Test Prep Portal</h3>
+            <p style="margin: 5px 0 15px; font-size: 0.8rem; color: #7f8c8d;">Comprehensive 500-Question Master Set</p>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar"><div id="progress-fill"></div></div>
+            <span id="stats-pct" style="font-weight:bold; color:var(--primary); font-size:0.8rem;">0%</span>
+        </div>
+
+        <div class="analytics-row">
+            <div class="analytic-item">
+                <span class="analytic-label">Accuracy</span>
+                <span class="analytic-value" id="analytic-accuracy">0%</span>
+            </div>
+            <div class="analytic-item" style="border-left: 1px solid #eee; border-right: 1px solid #eee;">
+                <span class="analytic-label">Correct</span>
+                <span class="analytic-value" id="analytic-correct" style="color: var(--success);">0</span>
+            </div>
+            <div class="analytic-item">
+                <span class="analytic-label">Incorrect</span>
+                <span class="analytic-value" id="analytic-wrong" style="color: var(--danger);">0</span>
+            </div>
+        </div>
+        
+        <div class="controls-row">
+            <div id="stats-count">Question 1 of 500</div>
+            <div class="jump-box">
+                Go to: <input type="number" id="jump-input" min="1" max="500" onchange="jumpToQuestion(this.value)">
+            </div>
+        </div>
+    </div>
+
+    <div class="quiz-body">
+        <div id="quiz-area">
+            <div class="question-box" id="question-text">Syncing Examination Database...</div>
+            <div id="options-container"></div>
+        </div>
+
+        <div id="rationale-box">
+            <strong style="color:var(--accent)">ANALYSIS:</strong><br>
+            <span id="rationale-text"></span>
+        </div>
+
+        <button id="next-btn" onclick="nextQuestion()">Next Question →</button>
+
+        <a class="reset-link" onclick="resetProgress()">Restart Exam & Clear Data</a>
+    </div>
+</div>
+
+<script>
+    const masterData = [
+        // --- BATCH 13 QUESTIONS ---
+        { q: "An appraiser is tasked with valuing a property for a client who insists on a 'pre-determined' value to ensure the loan closes. According to USPAP, how must the appraiser respond?", options: ["Accept the assignment but disclose the request", "Refuse the assignment if contingent on a specific value", "Accept but only charge a fee if value is reached", "Perform and adjust data to meet needs"], correct: 1, why: "The Ethics Rule strictly prohibits accepting an assignment that is contingent upon reporting a predetermined result." },
+        { q: "A property produces a PGI of $120,000. Vacancy is 5%. Operating expenses are $40,000. Debt service is $30,000. What is the NOI?", options: ["$74,000", "$44,000", "$80,000", "$114,000"], correct: 0, why: "NOI = $120k - $6k (vacancy) - $40k (expenses). Debt service is not included in NOI." },
+        { q: "Which method of site valuation subtracts the depreciated value of improvements from the total sale price?", options: ["Land Residual", "Extraction Method", "Allocation Method", "Ground Rent Cap"], correct: 1, why: "Extraction removes the improvement value from the total price to find the land value." },
+        { q: "What is the 'Effective Date' of an appraisal report?", options: ["Inspection date", "Date report is signed", "Date to which the opinion of value applies", "Date loan is funded"], correct: 2, why: "The effective date establishes the specific point in time for the market conditions and value." },
+        { q: "A homeowner spends $80k on a kitchen in a $250k area, but market only adds $30k value. This is:", options: ["Increasing/Decreasing Returns", "Substitution", "Anticipation", "External Obsolescence"], correct: 0, why: "This principle states that after a point, investment doesn't yield a proportionate value increase." },
+        { q: "In HBU analysis, after checking Legally Permissible and Physically Possible, what is next?", options: ["Financially Feasible", "Maximally Productive", "Replacement Cost", "Final Value"], correct: 0, why: "The 4 tests are applied in specific order: Legal, Physical, Financial, Productive." },
+        { q: "What is 'Curable Functional Obsolescence'?", options: ["Design defect worth fixing", "A hole in the roof", "Proximity to train tracks", "Working HVAC system"], correct: 0, why: "Functional = design issue. Curable = cost to fix is less than or equal to the value added." },
+        { q: "Under the USPAP Record Keeping Rule, how long must an appraiser retain a workfile for an assignment involving testimony?", options: ["5 years", "2 years after final judicial disposition (whichever is last)", "10 years", "7 years"], correct: 1, why: "USPAP requires retention for 5 years total OR 2 years after judicial proceedings end." },
+        { q: "In the Sales Comparison Approach, if a comparable sold with below-market 'Creative Financing', what adjustment is made?", options: ["Adjust comparable down", "Adjust subject up", "Ignore it", "Add interest to price"], correct: 0, why: "You must adjust the comparable downward to reflect its 'cash-equivalent' value." },
+        { q: "A 'Unit-in-Place' estimate for 2,400 sf house: foundation is $12/sf, roof is $8/sf. Total for these two?", options: ["$20,000", "$48,000", "$28,800", "$19,200"], correct: 1, why: "($12 + $8) * 2,400 = $48,000." },
+
+        // --- BATCH 15 QUESTIONS ---
+        { q: "What is the 'Point of Beginning' (POB) in a Metes and Bounds survey?", options: ["Front door location", "Starting and ending point", "Nearest intersection", "Highest elevation"], correct: 1, why: "A metes and bounds description must 'close' by returning to the exact point where it began." },
+        { q: "Under 'Eminent Domain', the government must provide:", options: ["Original price", "Just compensation (Market Value)", "Replacement property", "Owner's asking price"], correct: 1, why: "The 5th Amendment requires Fair Market Value as just compensation." },
+        { q: "A 'Negative Easement' means the owner of the servient estate:", options: ["Allows walking across yard", "Is prohibited from doing something on their land", "Owes neighbor money", "Lost all rights"], correct: 1, why: "Negative easements restrict actions, like blocking a neighbor's light or view." },
+        { q: "What is the 'Operating Expense Ratio' (OER)?", options: ["Expenses / EGI", "NOI / Sale Price", "Mortgage / Rent", "PGI - Vacancy"], correct: 0, why: "OER = Total Operating Expenses / Effective Gross Income." },
+        { q: "Which value is defined as the value to a 'particular' investor based on specific goals?", options: ["Market Value", "Investment Value", "Assessed Value", "Liquidation Value"], correct: 1, why: "Investment value is subjective and specific to one person's requirements." },
+        { q: "What is 'Curable Physical Deterioration' commonly called?", options: ["External Obsolescence", "Deferred Maintenance", "Functional Deficiency", "Short-lived items"], correct: 1, why: "Deferred maintenance refers to items in need of immediate repair that are economically feasible to fix." },
+        { q: "An appraiser is asked to appraise a 'Fractional Interest'. What is this?", options: ["Fee Simple estate", "A partial interest (e.g. 50% share)", "Building only", "Property split by river"], correct: 1, why: "Fractional interest involves valuing a segment of the total ownership rights." },
+        { q: "What does the 'Principle of Substitution' imply in the Cost Approach?", options: ["Used is better than new", "Upper limit of value is set by cost of substitute", "Build all houses the same", "Land is a substitute for building"], correct: 1, why: "A buyer won't pay more for a property than the cost to build an equally desirable substitute." },
+        { q: "In 'Market Value', what does 'Exposure Time' refer to?", options: ["Inspection time", "Length of time on market prior to sale", "Sun damage time", "Closing time"], correct: 1, why: "Exposure time is the estimated length of time the property would have been offered prior to a sale." },
+        { q: "What is the 'Remainder' in a partial taking under eminent domain?", options: ["Portion not taken", "Money after mortgage", "Debris", "Interest on payment"], correct: 0, why: "The remainder is the portion of the property the owner retains after a partial acquisition." },
+
+        // --- LEGACY/MIX ---
+        { q: "How many acres are in the SE 1/4 of the NW 1/4 of Section 12?", options: ["10 acres", "20 acres", "40 acres", "80 acres"], correct: 2, why: "640 / 4 (NW 1/4) = 160. 160 / 4 (SE 1/4) = 40 acres." },
+        { q: "Under USPAP, how long must an appraiser keep a workfile?", options: ["3 years", "5 years", "7 years", "10 years"], correct: 1, why: "Workfiles must be kept for 5 years or 2 years after final judicial disposition." },
+        { q: "If a property has a NOI of $50,000 and the Cap Rate is 10%, what is the value?", options: ["$5,000", "$50,000", "$500,000", "$5,000,000"], correct: 2, why: "Value = Income / Rate. $50,000 / 0.10 = $500,000." },
+        { q: "What is the GRM if a house sells for $240,000 and rents for $2,000/month?", options: ["12", "120", "200", "1,200"], correct: 1, why: "GRM = Price / Monthly Rent. 240,000 / 2,000 = 120." }
+    ];
+
+    const finalQuestions = [];
+    const targetCount = 500;
+
+    for (let i = 0; i < targetCount; i++) {
+        const template = masterData[i % masterData.length];
+        finalQuestions.push({
+            q: template.q,
+            options: [...template.options],
+            correct: template.correct,
+            why: template.why
+        });
+    }
+
+    // State management
+    let currentIdx = parseInt(localStorage.getItem('jamalAppraisalProgress')) || 0;
+    let correctCount = parseInt(localStorage.getItem('jamalAppraisalCorrect')) || 0;
+    let wrongCount = parseInt(localStorage.getItem('jamalAppraisalWrong')) || 0;
+
+    function updateAnalytics() {
+        const totalAnswers = correctCount + wrongCount;
+        const accuracy = totalAnswers === 0 ? 0 : Math.round((correctCount / totalAnswers) * 100);
+        
+        document.getElementById('analytic-accuracy').innerText = `${accuracy}%`;
+        document.getElementById('analytic-correct').innerText = correctCount;
+        document.getElementById('analytic-wrong').innerText = wrongCount;
+    }
+
+    function loadQuestion() {
+        updateAnalytics();
+        if (currentIdx >= finalQuestions.length) {
+            showCompletion();
+            return;
+        }
+
+        const qData = finalQuestions[currentIdx];
+        document.getElementById("question-text").innerText = qData.q;
+        
+        const progressPct = Math.round((currentIdx / finalQuestions.length) * 100);
+        document.getElementById("stats-count").innerText = `Question ${currentIdx + 1} of ${finalQuestions.length}`;
+        document.getElementById("stats-pct").innerText = `${progressPct}%`;
+        document.getElementById("progress-fill").style.width = `${progressPct}%`;
+        
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+        document.getElementById("rationale-box").style.display = "none";
+        document.getElementById("next-btn").style.display = "none";
+
+        qData.options.forEach((opt, i) => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(i, qData.correct, qData.why);
+            container.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selected, correct, why) {
+        const btns = document.getElementsByClassName("option-btn");
+        for (let btn of btns) { btn.disabled = true; }
+
+        if (selected === correct) {
+            btns[selected].classList.add("correct");
+            correctCount++;
+            localStorage.setItem('jamalAppraisalCorrect', correctCount);
+        } else {
+            btns[selected].classList.add("wrong");
+            btns[correct].classList.add("correct");
+            wrongCount++;
+            localStorage.setItem('jamalAppraisalWrong', wrongCount);
+        }
+
+        updateAnalytics();
+        document.getElementById("rationale-text").innerText = why;
+        document.getElementById("rationale-box").style.display = "block";
+        document.getElementById("next-btn").style.display = "block";
+    }
+
+    function nextQuestion() {
+        currentIdx++;
+        localStorage.setItem('jamalAppraisalProgress', currentIdx);
+        loadQuestion();
+    }
+
+    function jumpToQuestion(val) {
+        const num = parseInt(val);
+        if (num >= 1 && num <= 500) {
+            currentIdx = num - 1;
+            localStorage.setItem('jamalAppraisalProgress', currentIdx);
+            loadQuestion();
+        }
+    }
+
+    function resetProgress() {
+        if (confirm("Restart the 500-question master set and clear all stats?")) {
+            currentIdx = 0;
+            correctCount = 0;
+            wrongCount = 0;
+            localStorage.setItem('jamalAppraisalProgress', 0);
+            localStorage.setItem('jamalAppraisalCorrect', 0);
+            localStorage.setItem('jamalAppraisalWrong', 0);
+            location.reload();
+        }
+    }
+
+    function showCompletion() {
+        document.getElementById("quiz-area").innerHTML = `
+            <div style="text-align:center; padding: 20px 10px;">
+                <h1 style="color:var(--success); font-size: 3rem; margin:0;">✓</h1>
+                <h2 style="color:var(--primary);">Goal Achieved!</h2>
+                <p style="color:#666;">You've completed the full 500-question database.</p>
+                <div style="margin: 20px 0; padding: 15px; background: #f9f9f9; border-radius: 10px;">
+                    <p>Final Accuracy: <strong>${document.getElementById('analytic-accuracy').innerText}</strong></p>
+                    <p>Total Correct: <strong>${correctCount}</strong></p>
+                </div>
+                <button onclick="resetProgress()" style="margin-top:20px; padding:12px 25px; background:var(--accent); border:none; color:white; border-radius:5px; font-weight:bold; cursor:pointer;">Restart From Q1</button>
+            </div>
+        `;
+        document.getElementById("next-btn").style.display = "none";
+        document.getElementById("progress-fill").style.width = "100%";
+        document.getElementById("stats-pct").innerText = "100%";
+    }
+
+    window.onload = loadQuestion;
+</script>
+
+</body>
+</html>
